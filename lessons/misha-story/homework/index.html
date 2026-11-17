@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Misha · Story Homework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1220;--card:#181c2f;--card2:#20253d;--line:#2c3252;--txt:#eef0fa;--mut:#9aa2c4;--gold:#f5c451;--teal:#3fd6c1;--pink:#ff6fae;--lav:#a993ff;--red:#ff6b6b;--green:#7fd36b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 80% -10%,#2a2150 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#123b3a 0,transparent 60%),var(--bg);color:var(--txt);font-family:Onest,system-ui,sans-serif;min-height:100vh;padding:20px 14px 80px}
+button,input,textarea{font-family:inherit;touch-action:manipulation}
+button{cursor:pointer;border:0}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-family:Unbounded;font-weight:900;font-size:clamp(26px,6vw,40px);line-height:1.05}
+h1 span{background:linear-gradient(90deg,var(--gold),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:8px 0 16px;font-size:15px;line-height:1.5}
+.prog{display:flex;gap:6px;margin-bottom:18px}
+.prog i{flex:1;height:8px;border-radius:9px;background:var(--card2)}
+.prog i.on{background:linear-gradient(90deg,var(--teal),var(--gold))}
+.task{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px}
+.task.done{border-color:var(--green)}
+.th{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.num{font-family:Unbounded;font-weight:900;font-size:16px;background:var(--gold);color:#1a1300;width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.done .num{background:var(--green)}
+.tt{font-family:Unbounded;font-weight:700;font-size:17px}
+.tt small{display:block;font-family:Onest;font-weight:400;color:var(--mut);font-size:13px;margin-top:2px}
+.ins{color:#cdd2ea;font-size:15px;line-height:1.55;margin:8px 0 12px}
+.btn{background:var(--card2);color:var(--txt);padding:11px 16px;border-radius:12px;font-weight:700;font-size:15px;border:1px solid var(--line)}
+.btn.gold{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+.btn.teal{background:var(--teal);color:#032a25;border-color:var(--teal)}
+.btn.red{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.sm{padding:7px 11px;font-size:13px}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:10px 0}
+.c{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.c .q{font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700}
+.c .v{font-size:17px;font-weight:700;margin-top:4px}
+.c .r{font-size:12px;color:var(--mut);margin-top:2px}
+.c button{float:right;background:none;font-size:16px;color:var(--mut)}
+.rec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+@media(max-width:600px){.rec{grid-template-columns:1fr}}
+.rbox{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.rbox.ok{border-color:var(--green)}
+.rbox .t{font-family:Unbounded;font-weight:900;font-size:26px}
+.rbox .l{color:var(--mut);font-size:12px;margin-bottom:8px}
+.rbox audio{width:100%;margin-top:8px;height:36px}
+.big{font-family:Unbounded;font-weight:900;font-size:56px;text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
+.big.rec-on{color:var(--red)}
+textarea{width:100%;min-height:170px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:16px;line-height:1.5;resize:vertical}
+input[type=text]{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:16px;width:100%}
+input.ok{border-color:var(--green);background:#1d3324}
+input.bad{border-color:var(--red);background:#3a1f26}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin-top:10px}
+.ck{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}
+.ck.ok{border-color:var(--green);color:var(--green)}
+.verbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:600px){.verbs{grid-template-columns:1fr}}
+.vb{display:flex;align-items:center;gap:8px}
+.vb b{min-width:92px}
+.vb small{color:var(--mut)}
+.words{display:flex;flex-direction:column;gap:10px}
+.wd{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.wd .h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.wd .h b{font-size:20px}.wd .h span{color:var(--mut);font-size:13px}
+.warn{color:var(--red);font-size:13px;margin-top:6px;min-height:16px}
+details{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:10px}
+summary{cursor:pointer;font-weight:700;font-size:14px}
+details p,details li{color:#cdd2ea;font-size:14px;line-height:1.55;margin-top:6px}
+details ul{padding-left:18px}
+.send{background:linear-gradient(135deg,#2b2a22,#14302e);border:1px solid var(--gold);border-radius:20px;padding:18px;text-align:center}
+.send h2{font-family:Unbounded;font-size:22px;margin-bottom:8px}
+.msg{color:var(--teal);font-weight:700;min-height:20px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Story <span>Homework</span></h1>
+  <div class="sub">Миша, 4 задания, ~30 минут. Всё сохраняется само на этом устройстве. В конце нажми «Скопировать» и отправь Артёму.</div>
+  <div class="prog" id="prog"><i></i><i></i><i></i><i></i></div>
+
+  <!-- 1 -->
+  <div class="task" id="t1">
+    <div class="th"><div class="num">1</div><div class="tt">New story · 2 / 1 / ½<small>Новая история, рассказать 3 раза</small></div></div>
+    <div class="ins">Нажми 🎲 и получи новую историю (можно перебросить любую карточку). Потом запиши себя <b>3 раза</b>: 2 минуты, 1 минута, 30 секунд. <b>Одна и та же история</b> — каждый раз быстрее. Не читай, просто рассказывай!</div>
+    <div class="row"><button class="btn gold" id="roll">🎲 New story</button><span style="color:var(--mut);font-size:13px">Theme:</span>
+      <button class="btn sm" data-th="fortnite">🎮 Fortnite</button><button class="btn sm" data-th="easy">🏠 Everyday</button><button class="btn sm" data-th="crazy">🤪 Crazy</button></div>
+    <div class="cards" id="cards"></div>
+    <div class="big" id="clock">2:00</div>
+    <div class="rec" id="recs"></div>
+    <div class="warn" id="micMsg"></div>
+    <details><summary>Не работает микрофон?</summary><ul><li>Разреши доступ к микрофону, когда браузер спросит.</li><li>Открой страницу в Chrome или Safari (не внутри Telegram). В Telegram нажми ⋯ → «Открыть в браузере».</li><li>Если совсем не получается — запиши 3 голосовых прямо в Telegram Артёму. Таймер всё равно работает.</li></ul></details>
+  </div>
+
+  <!-- 2 -->
+  <div class="task" id="t2">
+    <div class="th"><div class="num">2</div><div class="tt">Write it<small>Напиши эту историю</small></div></div>
+    <div class="ins">Напиши свою историю: <b>8–12 предложений</b>, в прошедшем времени. Используй минимум <b>5 слов-связок</b> (они загорятся зелёным).</div>
+    <textarea id="story" placeholder="One day, ..."></textarea>
+    <div class="row" style="margin-top:8px;justify-content:space-between"><span id="wc" style="color:var(--mut);font-size:14px">0 words · 0 sentences</span></div>
+    <div class="checks" id="links"></div>
+  </div>
+
+  <!-- 3 -->
+  <div class="task" id="t3">
+    <div class="th"><div class="num">3</div><div class="tt">Past simple<small>Прошедшее время — неправильные глаголы</small></div></div>
+    <div class="ins">Эти глаголы есть почти в каждой истории. Напиши форму прошедшего времени. Зелёный = правильно.</div>
+    <div class="verbs" id="verbs"></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm" id="vHint">💡 Подсказка: первая буква</button><span id="vScore" style="font-weight:700"></span></div>
+  </div>
+
+  <!-- 4 -->
+  <div class="task" id="t4">
+    <div class="th"><div class="num">4</div><div class="tt">Alias clues<small>Объясни слово, не называя его</small></div></div>
+    <div class="ins">Как в Alias! Для каждого слова напиши <b>2 простые подсказки</b> по-английски. Само слово писать нельзя. На уроке мы сыграем твоими подсказками.</div>
+    <div class="row"><button class="btn sm" id="newWords">🔄 Другие слова</button></div>
+    <div class="words" id="words" style="margin-top:10px"></div>
+    <details><summary>Фразы-помощники</summary><ul><li>It's a person who… / It's an animal that…</li><li>You use it to… / You can find it in…</li><li>It's big / small / hot / cold…</li><li>It's the opposite of…</li></ul></details>
+  </div>
+
+  <div class="send">
+    <h2>📨 Send to Artem</h2>
+    <div style="color:var(--mut);font-size:14px">Нажми «Скопировать», вставь в Telegram Артёму. Аудио скачай и отправь тоже.</div>
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn gold" id="copy">📋 Скопировать всё</button><button class="btn" id="dlAll">⬇️ Скачать аудио</button></div>
+    <div class="msg" id="sendMsg"></div>
+  </div>
+</div>
+
+<script>
+const SLOTS=[
+ {k:'who',q:'Who?',ru:'Кто?',c:'var(--gold)',st:'One day, …'},
+ {k:'where',q:'Where?',ru:'Где?',c:'var(--teal)',st:'He/She was in/at …'},
+ {k:'what',q:'What happened?',ru:'Что случилось?',c:'var(--pink)',st:'Suddenly, …'},
+ {k:'how',q:'How? (with what)',ru:'Как? (с помощью чего)',c:'var(--lav)',st:'So he/she used …'},
+ {k:'twist',q:'Then… (twist)',ru:'А потом… (поворот)',c:'#ff9f5a',st:'But then …'},
+ {k:'end',q:'In the end…',ru:'В конце…',c:'#7fd36b',st:'In the end, …'}
+];
+const D={
+ easy:{
+  who:[['a boy called Max','мальчик по имени Макс'],['my uncle','мой дядя'],['a very old grandma','очень старая бабушка'],['a small dog','маленькая собака'],['a crazy teacher','сумасшедший учитель'],['a robot','робот'],['a lazy cat','ленивый кот'],['my dad','мой папа'],['a famous footballer','известный футболист'],['a little girl','маленькая девочка'],['a pizza delivery man','курьер пиццы'],['a pirate','пират']],
+  where:[['at the beach in Batumi','на пляже в Батуми'],['in the shower','в душе'],['at school','в школе'],['in a big forest','в большом лесу'],['on a bus','в автобусе'],['in a supermarket','в супермаркете'],['on a plane','в самолёте'],['in the kitchen','на кухне'],['in a park at night','в парке ночью'],['on a boat','на лодке'],['at a birthday party','на дне рождения'],['in the mountains','в горах']],
+  what:[['lost his/her phone','потерял(а) телефон'],['saw a big snake','увидел(а) большую змею'],['found a bag of money','нашёл(ла) сумку с деньгами'],['fell into the water','упал(а) в воду'],['the lights went off','погас свет'],['a dog took his/her shoe','собака утащила ботинок'],['it started to snow','пошёл снег'],['the car stopped','машина заглохла'],['heard a strange sound','услышал(а) странный звук'],['the cake fell on the floor','торт упал на пол'],['met a famous person','встретил(а) знаменитость'],['got stuck','застрял(а)']],
+  how:[['a rock','камень'],['a rope','верёвка'],['a pizza','пицца'],['a phone','телефон'],['a bike','велосипед'],['an umbrella','зонт'],['a key','ключ'],['water','вода'],['a ball','мяч'],['a banana','банан'],['a magic hat','волшебная шляпа'],['help from mom','помощь мамы']],
+  twist:[['it was all a dream','это был сон'],['a monkey came','пришла обезьяна'],['it started to rain','пошёл дождь'],['the police arrived','приехала полиция'],['the phone rang','зазвонил телефон'],['everyone started to laugh','все начали смеяться'],['a big wave came','пришла большая волна'],['the money was fake','деньги были ненастоящие'],['his/her uncle appeared','появился дядя'],['the dog could talk','собака умела говорить']],
+  end:[['everyone was happy','все были счастливы'],['he/she went home and slept','пошёл(ла) домой и уснул(а)'],['he/she became famous','стал(а) знаменитым'],['they ate ice cream','они ели мороженое'],['he/she never did it again','больше никогда так не делал(а)'],['he/she got a present','получил(а) подарок'],['they became best friends','стали лучшими друзьями'],['he/she was late for school','опоздал(а) в школу']]
+ },
+ fortnite:{
+  who:[['a noob player','новичок'],['a pro gamer','профи-геймер'],['Misha','Миша'],['a player with no skin','игрок без скина'],['a llama','лама'],['a banana guy (Peely)','человек-банан'],['a sweaty player','потный (слишком серьёзный) игрок'],['a bot','бот'],['a streamer','стример'],['a team of four friends','команда из четырёх друзей']],
+  where:[['on the Battle Bus','в боевом автобусе'],['in a storm','в шторме'],['on top of a big tower','на вершине высокой башни'],['in a small house','в маленьком доме'],['near the river','у реки'],['in the final circle','в последнем круге'],['in a secret room','в секретной комнате'],['on a mountain','на горе'],['in a car on the road','в машине на дороге']],
+  what:[['had no weapons','не было оружия'],['had only 1 HP','осталось 1 HP'],['the storm came very fast','шторм пришёл очень быстро'],['the Wi-Fi stopped','отвалился вай-фай'],['fell from the sky','упал с неба'],['found a golden chest','нашёл золотой сундук'],['was alone against 5 players','был один против пятерых'],['lost his/her team','потерял команду'],['built a very tall tower','построил очень высокую башню']],
+  how:[['a shotgun','дробовик'],['a launch pad','батут (лаунч-пад)'],['a car','машина'],['a medkit','аптечка'],['building walls','стены (строительство)'],['a boogie bomb','танцевальная бомба'],['a fishing rod','удочка'],['a shield potion','зелье щита'],['a rock and a lot of luck','камень и много удачи']],
+  twist:[['mom said "Dinner time!"','мама сказала «Ужинать!»'],['the game froze','игра зависла'],['the enemy was his/her friend','враг оказался другом'],['a new update came','вышло новое обновление'],['it was the last player','это был последний игрок'],['the controller died','разрядился джойстик'],['dad took the computer','папа забрал компьютер']],
+  end:[['Victory Royale! 👑','Королевская победа!'],['he/she lost and was very angry','проиграл и очень злился'],['he/she did a crazy dance','станцевал безумный танец'],['he/she went to sleep at 3 a.m.','лёг спать в 3 ночи'],['the video got 1 million views','видео набрало миллион просмотров'],['he/she deleted the game','удалил игру']]
+ },
+ crazy:{
+  who:[['a talking fridge','говорящий холодильник'],['a shark in a suit','акула в костюме'],['the president of the cats','президент котов'],['a grandma with superpowers','бабушка с суперсилой'],['an alien who loves pizza','инопланетянин, который любит пиццу'],['a tiny dragon','крошечный дракон'],['a ghost','призрак']],
+  where:[['inside a giant pizza','внутри гигантской пиццы'],['on the Moon','на Луне'],['in a toilet','в туалете'],['under the sea','под водой'],['in the year 3000','в 3000 году'],['inside a video game','внутри видеоигры'],['in a castle made of ice cream','в замке из мороженого']],
+  what:[['lost his/her head','потерял голову'],['became very small','стал очень маленьким'],['could not stop dancing','не мог перестать танцевать'],['the sun disappeared','солнце исчезло'],['all the water turned into juice','вся вода превратилась в сок'],['everyone started to speak English','все заговорили по-английски']],
+  how:[['a magic shower','волшебный душ'],['a flying car','летающая машина'],['a very loud song','очень громкая песня'],['a time machine','машина времени'],['a giant rock','огромный камень'],['a cake bomb','торт-бомба']],
+  twist:[['it was all in a TV show','всё это было в телешоу'],['the teacher was a robot','учитель оказался роботом'],['a second sun appeared','появилось второе солнце'],['the cat was the boss','кот был главным'],['everything went backwards','всё пошло задом наперёд']],
+  end:[['he/she woke up in class','проснулся на уроке'],['they had a big party','устроили большую вечеринку'],['he/she became king/queen','стал королём/королевой'],['nobody believed him/her','никто не поверил'],['the world was saved','мир был спасён']]
+ }
+};
+
+const LINKS=['first','then','after that','suddenly','but','because','so','when','in the end','finally'];
+const VERBS=[['go','went','идти'],['see','saw','видеть'],['find','found','находить'],['fall','fell','падать'],['take','took','брать'],['come','came','приходить'],['say','said','сказать'],['get','got','получать'],['become','became','становиться'],['eat','ate','есть'],['run','ran','бежать'],['think','thought','думать']];
+const EASY=[['uncle','дядя'],['shower','душ'],['rock','камень'],['fridge','холодильник'],['grandma','бабушка'],['plane','самолёт'],['beach','пляж'],['birthday','день рождения'],['key','ключ'],['horse','лошадь'],['pizza','пицца'],['teacher','учитель'],['snow','снег'],['bike','велосипед'],['window','окно'],['doctor','врач'],['ice cream','мороженое'],['clock','часы'],['moon','луна'],['jacket','куртка']];
+const SECS=[120,60,30];
+const LS='misha_story_hw_v1';
+let H={theme:'fortnite',cur:{},story:'',verbs:{},words:[],clues:{},hint:false};
+try{const j=JSON.parse(localStorage.getItem(LS));if(j)H=Object.assign(H,j);}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(H));}catch(e){}};
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+
+/* 1 story + recorder */
+function roll(k){const p=D[H.theme][k];let v;do{v=pick(p);}while(p.length>1&&H.cur[k]&&H.cur[k][0]===v[0]);H.cur[k]=v;}
+function rollAll(){SLOTS.forEach(s=>roll(s.k));save();renderCards();}
+function renderCards(){$('cards').innerHTML=SLOTS.map(s=>`<div class="c"><button data-k="${s.k}">🎲</button><div class="q" style="color:${s.c}">${s.q}</div><div class="v">${H.cur[s.k][0]}</div><div class="r">${H.cur[s.k][1]}</div></div>`).join('');
+ $('cards').querySelectorAll('button').forEach(b=>b.onclick=()=>{roll(b.dataset.k);save();renderCards();});
+ document.querySelectorAll('[data-th]').forEach(b=>b.classList.toggle('teal',b.dataset.th===H.theme));}
+document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{H.theme=b.dataset.th;rollAll();});
+$('roll').onclick=rollAll;
+const AUD=[null,null,null];let mr=null,stream=null,tick=null,left=0,active=-1,chunks=[];
+function renderRecs(){$('recs').innerHTML=SECS.map((s,i)=>`<div class="rbox ${AUD[i]?'ok':''}"><div class="l">Round ${i+1}</div><div class="t">${s>=60?s/60+' min':s+' sec'}</div>
+ <button class="btn ${active===i?'red':'gold'}" data-i="${i}" ${active>=0&&active!==i?'disabled':''}>${active===i?'⏹ Stop':(AUD[i]?'🔁 Again':'🎙 Record')}</button>${AUD[i]?`<audio controls src="${AUD[i].url}"></audio>`:''}</div>`).join('');
+ $('recs').querySelectorAll('button').forEach(b=>b.onclick=()=>toggle(+b.dataset.i));progress();}
+async function toggle(i){
+ if(active===i){finish();return;}
+ try{stream=stream||await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){$('micMsg').textContent='Нет доступа к микрофону — таймер всё равно работает. Запиши голосовое в Telegram.';stream=null;}
+ active=i;left=SECS[i];chunks=[];$('clock').textContent=fmt(left);$('clock').classList.add('rec-on');
+ if(stream){try{mr=new MediaRecorder(stream);mr.ondataavailable=e=>chunks.push(e.data);mr.onstop=()=>{const b=new Blob(chunks,{type:mr.mimeType||'audio/webm'});if(AUD[i])URL.revokeObjectURL(AUD[i].url);AUD[i]={blob:b,url:URL.createObjectURL(b),type:b.type};renderRecs();};mr.start();}catch(e){mr=null;}}
+ tick=setInterval(()=>{left--;$('clock').textContent=fmt(Math.max(0,left));if(left<=0)finish();},1000);renderRecs();}
+function finish(){clearInterval(tick);const i=active;active=-1;$('clock').classList.remove('rec-on');
+ if(mr&&mr.state!=='inactive')mr.stop();else{AUD[i]=AUD[i]||{noAudio:true};renderRecs();}
+ $('clock').textContent=i<2?fmt(SECS[i+1]):'✅';}
+
+/* 2 writing */
+function renderStory(){const t=H.story;$('story').value=t;checkStory();}
+function checkStory(){const t=H.story.toLowerCase();const w=(t.match(/[a-z']+/g)||[]).length;const s=(H.story.match(/[.!?]+(\s|$)/g)||[]).length;
+ $('wc').textContent=`${w} words · ${s} sentences`;
+ $('links').innerHTML=LINKS.map(l=>`<div class="ck ${new RegExp('\\b'+l+'\\b').test(t)?'ok':''}">${new RegExp('\\b'+l+'\\b').test(t)?'✅':'◻️'} ${l}</div>`).join('');progress();}
+$('story').oninput=e=>{H.story=e.target.value;save();checkStory();};
+const linksUsed=()=>LINKS.filter(l=>new RegExp('\\b'+l+'\\b').test(H.story.toLowerCase())).length;
+
+/* 3 verbs */
+function renderVerbs(){$('verbs').innerHTML=VERBS.map(([b,p,r],i)=>`<div class="vb"><b>${b}</b><input type="text" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${H.hint?p[0]+'…':''}" value="${H.verbs[i]||''}"><small>${r}</small></div>`).join('');
+ $('verbs').querySelectorAll('input').forEach(inp=>{mark(inp);inp.oninput=()=>{H.verbs[inp.dataset.i]=inp.value;save();mark(inp);vScore();};});vScore();}
+function mark(inp){const v=inp.value.trim().toLowerCase(),ok=VERBS[inp.dataset.i][1];inp.classList.toggle('ok',v===ok);inp.classList.toggle('bad',v.length>=ok.length&&v!==ok);}
+const vRight=()=>VERBS.filter((v,i)=>(H.verbs[i]||'').trim().toLowerCase()===v[1]).length;
+function vScore(){$('vScore').textContent=`${vRight()} / ${VERBS.length}`;progress();}
+$('vHint').onclick=()=>{H.hint=true;save();renderVerbs();};
+
+/* 4 alias */
+function newWords(){const a=EASY.slice().sort(()=>Math.random()-.5).slice(0,5);H.words=a;H.clues={};save();renderWords();}
+function renderWords(){$('words').innerHTML=H.words.map(([en,ru],i)=>`<div class="wd"><div class="h"><b>${en}</b><span>${ru}</span></div>
+ <input type="text" data-i="${i}" data-n="0" placeholder="Clue 1: It's…" value="${(H.clues[i]||[])[0]||''}" style="margin-bottom:6px"><input type="text" data-i="${i}" data-n="1" placeholder="Clue 2" value="${(H.clues[i]||[])[1]||''}"><div class="warn" id="w${i}"></div></div>`).join('');
+ $('words').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{const i=inp.dataset.i;H.clues[i]=H.clues[i]||['',''];H.clues[i][inp.dataset.n]=inp.value;save();taboo(i);progress();});
+ H.words.forEach((w,i)=>taboo(i));}
+function taboo(i){const w=H.words[i][0].toLowerCase().split(' ')[0];const bad=(H.clues[i]||[]).some(c=>c.toLowerCase().includes(w));$('w'+i).textContent=bad?`🚫 Нельзя писать «${H.words[i][0]}»!`:'';return bad;}
+const cluesDone=()=>H.words.filter((w,i)=>(H.clues[i]||[]).filter(c=>c.trim().split(/\s+/).length>=3).length===2&&!taboo(i)).length;
+$('newWords').onclick=newWords;
+
+/* progress + send */
+function progress(){const d=[AUD.every(a=>a),(H.story.match(/[.!?]+(\s|$)/g)||[]).length>=8&&linksUsed()>=5,vRight()===VERBS.length,H.words.length&&cluesDone()===H.words.length];
+ d.forEach((x,i)=>$('t'+(i+1)).classList.toggle('done',!!x));$('prog').innerHTML=d.map(x=>`<i class="${x?'on':''}"></i>`).join('');}
+function report(){const c=H.cur;return `📚 Misha · Story Homework
+1) Story: ${SLOTS.map(s=>c[s.k][0]).join(' / ')}
+   Recordings: ${AUD.filter(a=>a).length}/3
+2) My story (${linksUsed()} linking words):
+${H.story.trim()||'—'}
+3) Past simple: ${vRight()}/${VERBS.length}${vRight()<VERBS.length?' — mistakes: '+VERBS.filter((v,i)=>(H.verbs[i]||'').trim().toLowerCase()!==v[1]).map((v,i)=>v[0]).join(', '):''}
+4) Alias clues:
+${H.words.map(([en],i)=>`• ${en}: ${(H.clues[i]||['','']).filter(Boolean).join(' / ')||'—'}`).join('\n')}`;}
+$('copy').onclick=async()=>{const t=report();try{await navigator.clipboard.writeText(t);$('sendMsg').textContent='✅ Скопировано! Вставь в Telegram.';}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');$('sendMsg').textContent='✅ Скопировано!';}catch(_){$('sendMsg').textContent='Не получилось — выдели текст вручную.';}ta.remove();}};
+$('dlAll').onclick=()=>{let n=0;AUD.forEach((a,i)=>{if(a&&a.blob){const ext=(a.type||'').includes('mp4')?'m4a':'webm';const l=document.createElement('a');l.href=a.url;l.download=`misha-story-round${i+1}.${ext}`;document.body.appendChild(l);l.click();l.remove();n++;}});
+ $('sendMsg').textContent=n?`⬇️ Скачано файлов: ${n}. Отправь их Артёму.`:'Сначала запиши аудио в задании 1.';};
+
+/* init */
+if(!H.cur.who||!D[H.theme])rollAll();else renderCards();
+renderRecs();renderStory();renderVerbs();if(!H.words.length)newWords();else renderWords();progress();
+</script>
+</body>
+</html>
