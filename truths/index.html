@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Two Truths &amp; a Lie · Neuro-Fluent</title>
+<meta name="description" content="Two Truths and a Lie, online: write three statements, get interrogated in English, vote on the lie.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤥</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdf8f3; --card:#ffffff; --soft:#f8f4fb;
+  --ink:#2d2a3e; --ink2:#6b6780; --muted:#a09cb0; --line:#eee7f3; --line2:#e0d7ea;
+  --mint:#d3f2e6;  --mint-ink:#2f7d63;  --mint-line:#a8e0c9;
+  --peach:#ffe1d3; --peach-ink:#b5532e; --peach-line:#ffc4a8;
+  --lav:#e8e2ff;   --lav-ink:#5b4bb7;   --lav-line:#cbbfff;
+  --butter:#fff3c4;--butter-ink:#8a6a00;--butter-line:#f5dd85;
+  --sky:#dcedff;   --sky-ink:#2c6aa6;   --sky-line:#b3d4f7;
+  --pink:#ffe0ec;  --pink-ink:#b03a6a;  --pink-line:#ffbcd4;
+  --display:'Unbounded',system-ui,sans-serif; --body:'Onest',system-ui,sans-serif;
+  --r-sm:10px; --r-md:14px; --r-lg:22px; --pill:999px;
+  --shadow:0 10px 30px rgba(91,75,183,.08),0 2px 6px rgba(91,75,183,.05);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.55;min-height:100vh;
+  background-image:radial-gradient(circle at 8% 0%,var(--pink) 0,transparent 32%),radial-gradient(circle at 100% 30%,var(--mint) 0,transparent 30%),radial-gradient(circle at 20% 100%,var(--lav) 0,transparent 30%);
+  background-attachment:fixed}
+button,input,textarea{font-family:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 110px}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(253,248,243,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 16px}
+.topbar .in{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.brand span{color:var(--pink-ink)}
+.tr{display:flex;gap:6px;align-items:center}
+.toptag{font-size:13px;font-weight:600;color:var(--ink2);background:var(--card);border:1px solid var(--line);padding:5px 12px;border-radius:var(--pill)}
+.rubtn{font-size:13px;font-weight:700;border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:var(--pill);padding:5px 11px;cursor:pointer}
+.rubtn.on{background:var(--sky);border-color:var(--sky-line);color:var(--sky-ink)}
+.scorebar{position:sticky;top:53px;z-index:40;background:rgba(253,248,243,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:8px 16px;display:none}
+.scorebar.show{display:block}
+.scorebar .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sc{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:var(--pill);padding:4px 5px 4px 11px}
+.sc.active{border-color:var(--pink-ink);box-shadow:0 0 0 2px var(--pink)}
+.sc .nm{font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;border:1px solid rgba(0,0,0,.06)}
+.sc .val{font-family:var(--display);font-weight:800;font-size:15px;min-width:18px;text-align:center;color:var(--lav-ink);padding-right:6px}
+.sc .pm{display:flex;gap:3px}
+.sc .pm button{width:24px;height:24px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink2);cursor:pointer;font-weight:700;font-size:14px;line-height:1}
+.rst{margin-left:auto;font-size:12px;font-weight:700;color:var(--ink2);border:1px solid var(--line2);border-radius:var(--pill);padding:6px 12px}
+.hero{padding:40px 0 24px;text-align:center}
+.kicker{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--pink-ink);background:var(--pink);border:1px solid var(--pink-line);padding:6px 14px;border-radius:var(--pill);margin-bottom:18px}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,9vw,60px);line-height:1.02;letter-spacing:-.04em}
+.hero h1 .a{color:var(--mint-ink)}.hero h1 .b{color:var(--pink-ink)}
+.hero p{color:var(--ink2);font-size:16px;max-width:520px;margin:14px auto 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;box-shadow:var(--shadow);margin-bottom:16px}
+.lbl{font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row{margin-bottom:22px}.row:last-child{margin-bottom:0}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{font-weight:600;font-size:14px;cursor:pointer;background:var(--card);color:var(--ink2);border:1px solid var(--line2);padding:7px 13px;border-radius:var(--pill);user-select:none}
+.chip.on{background:var(--butter);border-color:var(--butter-line);color:var(--butter-ink)}
+.btn{font-family:var(--display);font-weight:700;font-size:15px;cursor:pointer;border-radius:var(--pill);padding:14px 26px;transition:.15s;border:1px solid transparent;letter-spacing:-.01em}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-main{background:var(--ink);color:#fff}.btn-main:hover:not(:disabled){background:#433f5a}
+.btn-soft{background:var(--lav);color:var(--lav-ink);border-color:var(--lav-line)}
+.btn-hot{background:var(--pink-ink);color:#fff}.btn-hot:hover{filter:brightness(1.08)}
+.btn-block{display:block;width:100%}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn-row.c{justify-content:center}
+.note{background:var(--butter);border:1px solid var(--butter-line);padding:12px 16px;border-radius:var(--r-md);font-size:14px;color:#5e4a00;margin-top:16px}
+.note b{color:var(--butter-ink)}
+.jerr{color:var(--pink-ink);font-weight:600;font-size:14px;margin-top:8px;min-height:1px}
+.mini-link{background:none;border:none;color:var(--lav-ink);font-weight:600;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;margin-top:10px}
+.joinrow{display:flex;gap:8px;flex-wrap:wrap}
+.inp{font-size:17px;font-weight:600;padding:12px 14px;border-radius:var(--r-md);border:1.5px solid var(--line2);background:var(--soft);color:var(--ink);outline:none;min-width:0}
+.inp:focus{border-color:var(--lav-ink);background:var(--card)}
+.jcode{width:7.5em;font-family:var(--display);font-weight:800;letter-spacing:.18em;text-transform:uppercase;text-align:center}
+#jName{flex:1 1 160px}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;cursor:pointer}
+.toggle input{width:20px;height:20px;accent-color:var(--lav-ink)}
+.lobby-code{text-align:center;margin-bottom:22px}
+.bigcode{font-family:var(--display);font-weight:800;font-size:clamp(52px,14vw,84px);letter-spacing:.12em;color:var(--pink-ink);line-height:1.05}
+.sharelink{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--ink2);word-break:break-all}
+.tbtn{font-weight:600;font-size:13px;color:var(--ink2);background:var(--card);border:1px solid var(--line2);border-radius:var(--pill);padding:7px 14px;cursor:pointer}
+.tbtn:hover{border-color:var(--lav-ink);color:var(--lav-ink)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.pfield{display:flex;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:var(--r-md);padding:8px 10px;font-size:15px}
+.pfield b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfield .x{border:none;background:none;color:var(--muted);cursor:pointer;font-size:16px}
+.pfield.ok{background:var(--mint);border-color:var(--mint-line)}
+.tag{font-size:11px;font-weight:700;color:var(--lav-ink);background:var(--lav);border-radius:var(--pill);padding:1px 8px}
+.banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--pink);border:1px solid var(--pink-line);border-radius:var(--r-md);padding:12px 16px;margin-bottom:16px}
+.banner .now{font-family:var(--display);font-weight:800;font-size:16px;color:var(--pink-ink)}
+.banner .sub{font-size:13px;color:var(--ink2)}
+.banner .rnd{margin-left:auto;font-weight:700;font-size:12px;color:var(--pink-ink);letter-spacing:.04em;text-transform:uppercase;opacity:.8}
+.waiting{text-align:center;padding:24px 10px}
+.waiting .eye{font-size:48px}
+.waiting .ws{color:var(--ink2);margin-top:6px}
+/* write */
+.stmt{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+.stmt .n{flex:0 0 38px;height:38px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;color:#fff}
+.stmt textarea{flex:1;min-height:64px;resize:vertical;font-size:16px;padding:10px 12px;border-radius:var(--r-md);border:1.5px solid var(--line2);background:var(--soft);color:var(--ink);outline:none;line-height:1.4}
+.stmt textarea:focus{border-color:var(--lav-ink);background:#fff}
+.stmt .liepick{flex:0 0 auto;font-size:13px;font-weight:700;border:1.5px dashed var(--line2);background:#fff;color:var(--ink2);border-radius:var(--pill);padding:8px 12px;cursor:pointer;white-space:nowrap;margin-top:12px}
+.stmt .liepick.on{background:var(--pink);border:1.5px solid var(--pink-ink);color:var(--pink-ink)}
+.stmt.lie textarea{border-color:var(--pink-line);background:#fff7fa}
+.c0{background:var(--sky-ink)}.c1{background:var(--mint-ink)}.c2{background:var(--peach-ink)}
+.topic{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--lav);border:1px solid var(--lav-line);border-radius:var(--r-md);padding:10px 14px;margin-bottom:16px;font-size:15px}
+.topic b{color:var(--lav-ink)}
+.topic .ru{color:var(--ink2);font-size:13px}
+/* statements in play */
+.cards{display:flex;flex-direction:column;gap:12px}
+.sCard{position:relative;display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;background:var(--card);border:2px solid var(--line2);border-radius:var(--r-lg);padding:18px 18px;font-size:18px;font-weight:600;color:var(--ink);line-height:1.4;transition:.15s}
+button.sCard{cursor:pointer}
+button.sCard:hover{border-color:var(--lav-ink);box-shadow:0 4px 14px rgba(91,75,183,.12)}
+.sCard .n{flex:0 0 40px;height:40px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;color:#fff;font-size:17px}
+.sCard .t{flex:1;padding-top:6px;word-break:break-word}
+.sCard.mine{border-color:var(--lav-ink);background:var(--lav);box-shadow:0 0 0 3px var(--lav-line)}
+.sCard.secret{border-style:dashed;border-color:var(--pink-ink);background:#fff7fa}
+.sCard .badge{position:absolute;top:-11px;right:14px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:var(--pill);padding:3px 10px}
+.b-lie{background:var(--pink-ink);color:#fff}.b-true{background:var(--mint-ink);color:#fff}.b-me{background:var(--lav-ink);color:#fff}
+.sCard.isLie{border-color:var(--pink-ink);background:var(--pink);animation:pop .5s ease}
+.sCard.isTrue{border-color:var(--mint-line);background:#f3fbf7;opacity:.9}
+.who{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.who span{font-size:12px;font-weight:700;background:#fff;border:1px solid var(--line2);border-radius:var(--pill);padding:2px 9px;color:var(--ink2)}
+@keyframes pop{0%{transform:scale(.97)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+.timer{margin-bottom:16px}
+.track{height:10px;background:var(--soft);border-radius:var(--pill);overflow:hidden;border:1px solid var(--line)}
+.bar{height:100%;width:100%;background:linear-gradient(90deg,var(--lav-line),var(--sky-line));transition:width 1s linear}
+.bar.low{background:linear-gradient(90deg,var(--pink-line),var(--peach-line))}
+.clock{font-family:var(--display);font-weight:800;font-size:26px;text-align:center;margin-top:6px}
+.clock.low{color:var(--pink-ink)}
+.status{text-align:center;font-weight:600;color:var(--ink2);margin-top:14px;font-size:15px}
+.status b{color:var(--ink)}
+.res{text-align:center;margin:6px 0 18px}
+.res .big{font-family:var(--display);font-weight:800;font-size:clamp(22px,5.5vw,32px);letter-spacing:-.02em}
+.res .sm{color:var(--ink2);margin-top:6px}
+/* help drawers */
+details.help{border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);margin-top:12px;overflow:hidden}
+details.help summary{cursor:pointer;padding:13px 16px;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px;font-size:15px}
+details.help summary::-webkit-details-marker{display:none}
+details.help summary::after{content:"+";margin-left:auto;color:var(--muted);font-size:20px;line-height:1}
+details.help[open] summary::after{content:"–"}
+details.help .inner{padding:0 16px 14px}
+.ph{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--line)}
+.ph:first-child{border-top:none}
+.ph .en{font-weight:600}
+.ph .rux{font-size:13px;color:var(--ink2)}
+.ph .why{font-size:13px;color:var(--lav-ink)}
+body:not(.ru) .rux{display:none}
+.sci p{margin:8px 0;font-size:15px}
+.sci a{color:var(--lav-ink)}
+.lead{display:flex;flex-direction:column;gap:8px}
+.lrow{display:flex;align-items:center;gap:12px;background:var(--soft);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 14px}
+.lrow .pos{font-family:var(--display);font-weight:800;width:28px;color:var(--muted)}
+.lrow .nm{flex:1;font-weight:700}
+.lrow .pts{font-family:var(--display);font-weight:800;color:var(--lav-ink)}
+.lrow.first{background:var(--butter);border-color:var(--butter-line)}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:16px}
+.award{border-radius:var(--r-md);padding:14px;text-align:center;border:1px solid var(--line)}
+.award .e{font-size:30px}.award .h{font-family:var(--display);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+.award .w{font-weight:700;font-size:17px;margin-top:4px}
+.award .d{font-size:13px;color:var(--ink2)}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
+footer a{color:var(--ink2)}
+@media (max-width:520px){.stmt{flex-wrap:wrap}.stmt textarea{flex-basis:calc(100% - 48px)}.stmt .liepick{margin:0 0 0 48px}.sCard{font-size:16px;padding:16px 14px}.card{padding:18px}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="in">
+  <a class="brand" href="/truths/">Two Truths <span>&amp; a Lie</span></a>
+  <div class="tr"><button class="rubtn" id="ruBtn" type="button" title="Russian translations">RU</button><span class="toptag" id="modeTag">🤥 Neuro-Fluent</span></div>
+</div></div>
+<div class="scorebar" id="scorebar"><div class="in" id="scoreIn"></div></div>
+<div class="wrap"><div id="app"></div>
+<footer>Neuro-Fluent · <a href="/">Alias</a> · <a href="/truths/">Two Truths &amp; a Lie</a></footer></div>
+
+<script>
+/* ================= CONTENT ================= */
+const TOPICS = [
+  ["Something you broke and never confessed", "Что-то, что ты сломал и не признался"],
+  ["A famous person you've met, seen, or been mistaken for", "Знаменитость, которую ты встречал или с которой тебя путали"],
+  ["The weirdest thing you've ever eaten", "Самое странное, что ты ел"],
+  ["An injury and how you got it", "Травма и как ты её получил"],
+  ["A job you had that nobody knows about", "Работа, о которой никто не знает"],
+  ["A time you got caught doing something you shouldn't", "Когда тебя поймали за тем, чего делать не стоило"],
+  ["A place you got lost", "Место, где ты заблудился"],
+  ["A useless talent you actually have", "Бесполезный талант, который у тебя правда есть"],
+  ["An animal that attacked you (or loved you too much)", "Животное, которое на тебя напало или слишком тебя полюбило"],
+  ["Your most embarrassing moment at work", "Самый стыдный момент на работе"],
+  ["Something illegal-ish you did as a teenager", "Что-то почти незаконное из твоей юности"],
+  ["A country you've been to and what went wrong", "Страна, где ты был, и что пошло не так"],
+  ["A phobia or a strange habit", "Фобия или странная привычка"],
+  ["A record you hold (family, school, office)", "Рекорд, который ты держишь (в семье, школе, офисе)"],
+  ["Something you did for money that you're not proud of", "Что-то, что ты сделал за деньги и не гордишься"],
+  ["A date that went very wrong", "Свидание, которое пошло совсем не так"],
+  ["A lie you told your parents for years", "Ложь, которую ты годами рассказывал родителям"],
+  ["Your first computer, phone or car", "Твой первый компьютер, телефон или машина"],
+];
+const ASK = [
+  ["When exactly did this happen?", "Когда именно это было?", "Liars struggle with time anchors."],
+  ["Who were you with?", "С кем ты был?", "Witnesses = risk for a liar."],
+  ["What did it smell like / sound like?", "Чем пахло? Что было слышно?", "Real memories carry sensory detail."],
+  ["What happened right before that?", "Что было прямо перед этим?", "Unexpected questions break scripts."],
+  ["Tell it backwards: start from the end.", "Расскажи с конца.", "Reverse order overloads a liar's brain."],
+  ["Why on earth would you do that?", "Зачем ты вообще это сделал?", ""],
+  ["How did you feel at that moment?", "Что ты чувствовал в тот момент?", ""],
+  ["Have you got a photo to prove it?", "Есть фото в доказательство?", ""],
+  ["Wait, didn't you just say…?", "Стоп, ты же только что сказал…?", "Catch a contradiction."],
+  ["How much did it cost?", "Сколько это стоило?", "Numbers are hard to invent on the spot."],
+];
+const ACCUSE = [
+  ["I reckon number 2 is the lie.", "Думаю, номер 2 враньё."],
+  ["No way. I'm not buying it.", "Да ну. Не верю."],
+  ["That one sounds way too polished.", "Это звучит слишком гладко."],
+  ["Your story doesn't add up.", "У тебя концы с концами не сходятся."],
+  ["You hesitated. Gotcha.", "Ты замялся. Попался."],
+  ["I'm calling BS on number 3.", "Номер 3 это чушь, я уверен."],
+  ["It's so random it has to be true.", "Это настолько странно, что точно правда."],
+  ["I'm torn between 1 and 3.", "Не могу выбрать между 1 и 3."],
+];
+const DEFEND = [
+  ["I swear it's true!", "Клянусь, это правда!"],
+  ["Ask me anything.", "Спрашивай что хочешь."],
+  ["Believe it or not, …", "Хочешь верь, хочешь нет, …"],
+  ["I know it sounds crazy, but…", "Знаю, звучит безумно, но…"],
+  ["I'd rather not go into details. (suspicious!)", "Не хочу вдаваться в подробности. (подозрительно!)"],
+  ["It was a long time ago, I don't remember every detail.", "Это было давно, всех деталей не помню."],
+];
+const TIPS = [
+  ["Make one truth unbelievable and the lie boring.", "Сделай одну правду невероятной, а ложь скучной."],
+  ["Finished story with a time → Past Simple: I broke, I met, I lost.", "Законченная история со временем → Past Simple."],
+  ["Life experience, no time → Present Perfect: I've been to…, I've never…", "Опыт без времени → Present Perfect."],
+  ["Add one concrete detail to the lie: a name, a number, a smell.", "Добавь во враньё одну конкретную деталь: имя, цифру, запах."],
+  ["Keep them the same length, so length doesn't give you away.", "Пиши примерно одинаковой длины, чтобы длина тебя не выдала."],
+];
+const PCOL = ["#5b4bb7","#2f7d63","#b5532e","#b03a6a","#2c6aa6","#8a6a00","#7a5bd6","#3aa17e","#d0743f","#c75488","#4a86c5","#a88915"];
+const L = ["1","2","3"];
+
+/* ================= HELPERS ================= */
+const $ = (id) => document.getElementById(id);
+const app = $("app");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const SAVE = "nf_truths_room_v1", PREF = "nf_truths_pref_v1", DRAFT = "nf_truths_draft_v1";
+const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+let P = Object.assign({ name: "", secs: 90, hostPlays: true, ru: true }, ls(PREF) || {});
+const saveP = () => ls(PREF, P);
+document.body.classList.toggle("ru", !!P.ru);
+$("ruBtn").classList.toggle("on", !!P.ru);
+$("ruBtn").onclick = () => { P.ru = !P.ru; saveP(); document.body.classList.toggle("ru", P.ru); $("ruBtn").classList.toggle("on", P.ru); };
+const phraseList = (arr) => arr.map(([en, ru, why]) => `<div class="ph"><span class="en">${esc(en)}</span><span class="rux">${esc(ru)}</span>${why ? `<span class="why">↳ ${esc(why)}</span>` : ""}</div>`).join("");
+
+const G = { active: false, code: null, pid: null, st: null };
+let pollT = null, tickT = null, fetchedAt = 0, lastKey = "", busy = false;
+const openHelp = new Set();
+
+async function api(method, body, qs) {
+  const r = await fetch("/api/truths" + (qs || ""), {
+    method, headers: method === "POST" ? { "content-type": "application/json" } : {},
+    body: method === "POST" ? JSON.stringify(body) : undefined,
+  });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) { const e = new Error(j.error || "HTTP " + r.status); e.code = j.error; e.status = r.status; e.data = j; throw e; }
+  return j;
+}
+const errText = (e) => ({
+  not_found: "Игра с таким кодом не найдена. Проверь код.",
+  full: "В игре уже 12 игроков.",
+  no_name: "Напиши своё имя.",
+  short: "Each statement needs at least a few words. Допиши каждое утверждение.",
+  no_lie: "Mark which one is the lie. Отметь, какое из трёх враньё.",
+  too_late: "Too late, the interrogation has started.",
+  nobody_ready: "Nobody has locked in their statements yet.",
+  need_players: "You need at least 2 players.",
+  no_store: "Database not connected.",
+}[e.code] || "Ошибка связи. Попробуй ещё раз.");
+const pname = (id) => (G.st?.players.find((p) => p.id === id) || {}).name || "—";
+const pcol = (id) => PCOL[Math.max(0, G.st.players.findIndex((p) => p.id === id)) % PCOL.length];
+const amHost = () => G.st && G.st.hostId === G.pid;
+const iPlay = () => G.st && !(amHost() && !G.st.settings.hostPlays);
+
+/* ================= HOME ================= */
+function home() {
+  G.active = false; stopPolling(); $("scorebar").classList.remove("show"); $("modeTag").textContent = "🤥 Neuro-Fluent";
+  const sv = ls(SAVE), qp = (new URLSearchParams(location.search).get("code") || "").toUpperCase();
+  app.innerHTML = `
+  <div class="hero"><div class="kicker">🕵️ Speaking game · online</div>
+    <h1><span class="a">Two Truths</span><br><span class="b">&amp; a Lie</span></h1>
+    <p>Write three statements about yourself. Two are true, one is a lie. Then everyone interrogates you in English and votes. Fool them to score.</p></div>
+  <div class="card"><div class="lbl">🌐 Join a game · Войти в игру</div>
+    <form class="joinrow" id="joinForm" autocomplete="off">
+      <input id="jCode" class="inp jcode" placeholder="CODE" maxlength="4" value="${esc(qp)}" aria-label="Game code">
+      <input id="jName" class="inp" placeholder="Your name · Имя" maxlength="16" value="${esc(sv?.name || P.name || "")}" aria-label="Your name">
+      <button class="btn btn-main" type="submit" id="jGo">Join ▶</button>
+    </form><div class="jerr" id="jErr"></div>
+    ${sv?.code ? `<button class="mini-link" type="button" id="jRe">↩ Back to game ${esc(sv.code)} as ${esc(sv.name || "")}</button>` : ""}
+  </div>
+  ${qp ? "" : `<div class="card"><div class="lbl">🎓 Teacher · create a game</div>
+    <div class="row"><div class="lbl">Your name</div><input class="inp" id="hName" maxlength="16" placeholder="Artyom" value="${esc(P.name)}" style="max-width:320px;width:100%"></div>
+    <div class="row"><div class="lbl">Interrogation time per liar</div><div class="chips" id="secChips">${[0, 60, 90, 120, 180].map((s) => `<span class="chip${P.secs === s ? " on" : ""}" data-s="${s}">${s ? s / 60 + " min" : "No timer"}</span>`).join("")}</div></div>
+    <div class="row"><label class="toggle"><input type="checkbox" id="hPlays" ${P.hostPlays ? "checked" : ""}> I play too (I write statements and vote)</label>
+      <div style="font-size:13px;color:var(--ink2);margin-top:6px">Off = you only host. You'll see everyone's statements and lies as they write, so you can fix their English before the game.</div></div>
+    <button class="btn btn-main btn-block" id="create">Create game — get a code ▶</button><div class="jerr" id="cErr"></div>
+    <div class="note"><b>How it works:</b> send students the link. Everyone writes 2 truths + 1 lie on their own device. Then one by one, each player sits in the hot seat: the others grill them with questions and secretly vote. <b>+1</b> for catching the lie, <b>+1 to the liar</b> for every person fooled.</div>
+  </div>`}`;
+  $("jCode").oninput = (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); };
+  $("joinForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const code = $("jCode").value.trim().toUpperCase(), name = $("jName").value.trim();
+    if (code.length !== 4) return ($("jErr").textContent = "Код — 4 символа.");
+    if (!name) return ($("jErr").textContent = "Напиши своё имя.");
+    $("jGo").disabled = true; $("jErr").textContent = "";
+    try { const j = await api("POST", { action: "join", code, name }); P.name = name; saveP(); enter(code, j.pid, name, j); }
+    catch (err) { $("jErr").textContent = errText(err); $("jGo").disabled = false; }
+  };
+  if ($("jRe")) $("jRe").onclick = () => enter(sv.code, sv.pid, sv.name, null);
+  if ($("create")) {
+    $("secChips").querySelectorAll(".chip").forEach((c) => (c.onclick = () => { P.secs = +c.dataset.s; saveP(); $("secChips").querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", x === c)); }));
+    $("hPlays").onchange = (e) => { P.hostPlays = e.target.checked; saveP(); };
+    $("hName").oninput = (e) => { P.name = e.target.value; saveP(); };
+    $("create").onclick = async () => {
+      const name = ($("hName").value || "").trim() || "Teacher";
+      $("create").disabled = true; $("cErr").textContent = "";
+      try { const j = await api("POST", { action: "create", name, settings: { secs: P.secs, hostPlays: P.hostPlays } }); enter(j.code, j.pid, name, j); }
+      catch (e) { $("cErr").textContent = errText(e); $("create").disabled = false; }
+    };
+  }
+}
+
+/* ================= SYNC ================= */
+function enter(code, pid, name, st) {
+  G.active = true; G.code = code; G.pid = pid; ls(SAVE, { code, pid, name });
+  try { history.replaceState(null, "", "?code=" + code); } catch (e) {}
+  lastKey = "";
+  if (st) take(st);
+  startPolling(); poll();
+}
+function leave() {
+  ls(SAVE, null); G.st = null; lastKey = "";
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  home();
+}
+function startPolling() { stopPolling(); pollT = setInterval(poll, 1000); tickT = setInterval(tick, 250); }
+function stopPolling() { clearInterval(pollT); clearInterval(tickT); pollT = tickT = null; }
+async function poll() {
+  if (!G.active || busy) return;
+  try { take(await api("GET", null, `?code=${G.code}&pid=${G.pid}`)); }
+  catch (e) {
+    if (e.code === "not_found") {
+      stopPolling(); ls(SAVE, null);
+      app.innerHTML = `<div class="card"><div class="waiting"><div class="eye">🫥</div><div class="ws">Игра ${esc(G.code)} закончилась или код неверный.<br>This game has ended or the code is wrong.</div></div><div class="btn-row c"><button class="btn btn-main" id="okB">OK</button></div></div>`;
+      $("okB").onclick = leave;
+    }
+  }
+}
+async function act(action, extra) {
+  busy = true;
+  try { take(await api("POST", Object.assign({ action, code: G.code, pid: G.pid }, extra || {}))); return true; }
+  catch (e) { if (e.data && e.data.v) take(e.data); flash(errText(e)); return false; }
+  finally { busy = false; }
+}
+function flash(msg) { const el = $("msg"); if (el) { el.textContent = msg; setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 4500); } }
+
+function take(st) {
+  if (!st || !st.code) return;
+  if (st.me === null && G.active) { leave(); return; } // removed by the teacher
+  G.st = st; fetchedAt = performance.now();
+  const c = st.cur;
+  const key = [st.phase, st.round, st.settings.hostPlays, !!st.mySub, st.seat, c && c.pid, c && c.lie, c && c.myVote, st.players.length].join("|");
+  if (key !== lastKey) { lastKey = key; render(); } else live();
+  scorebar(); tick();
+}
+
+/* ================= VIEWS ================= */
+function scorebar() {
+  const st = G.st, bar = $("scorebar");
+  if (st.phase === "lobby") { bar.classList.remove("show"); return; }
+  const list = st.players.filter((p) => !(p.id === st.hostId && !st.settings.hostPlays));
+  $("scoreIn").innerHTML = list.map((p) => `<div class="sc${st.cur && st.cur.pid === p.id ? " active" : ""}"><span class="nm"><span class="dot" style="background:${pcol(p.id)}"></span>${esc(p.name)}${p.id === G.pid ? " (you)" : ""}</span><span class="val">${st.scores[p.id] || 0}</span>${amHost() ? `<span class="pm"><button data-t="${p.id}" data-d="-1" aria-label="minus">−</button><button data-t="${p.id}" data-d="1" aria-label="plus">+</button></span>` : ""}</div>`).join("") + `<span class="rst">🔑 ${esc(st.code)}</span>`;
+  $("scoreIn").querySelectorAll(".pm button").forEach((b) => (b.onclick = () => act("score", { target: b.dataset.t, delta: +b.dataset.d })));
+  bar.classList.add("show");
+}
+const banner = (txt, sub) => `<div class="banner"><span class="now">${txt}</span><span class="sub">${sub || ""}</span><span class="rnd">game ${esc(G.st.code)} · round ${G.st.round}</span></div>`;
+const msgLine = '<div class="jerr" id="msg" style="text-align:center"></div>';
+const leaveLine = '<div class="btn-row c"><button class="mini-link" id="leaveB" type="button">Leave game</button></div>';
+const help = (id, title, body) => `<details class="help" data-h="${id}"${openHelp.has(id) ? " open" : ""}><summary>${title}</summary><div class="inner">${body}</div></details>`;
+const SCIENCE = `<div class="sci">
+  <p><b>You're probably bad at this.</b> Across 206 studies, people spotted lies with about <b>54% accuracy</b>, barely better than a coin flip (Bond &amp; DePaulo, 2006).</p>
+  <p><b>Liars say "I" less.</b> In Pennebaker's "Lying Words" study, deceptive stories had fewer first-person pronouns and fewer "exclusive" words like <i>but, except, without</i>. Liars distance themselves and simplify (Newman et al., 2003).</p>
+  <p><b>Truth smells.</b> Real memories tend to carry more sensory and contextual detail: sounds, smells, where you stood. This is the idea behind <i>reality monitoring</i> (Johnson &amp; Raye, 1981; review by Masip et al., 2005). So ask about senses.</p>
+  <p><b>Make them tell it backwards.</b> Asking people to recall events in reverse order adds cognitive load, and liars crack more under it (Vrij et al., 2008).</p>
+</div>`;
+
+function lobbyHTML() {
+  const st = G.st, link = location.origin + location.pathname + "?code=" + st.code;
+  return `<div class="card">
+    <div class="lobby-code"><div class="lbl" style="justify-content:center">Game code · Код игры</div><div class="bigcode">${esc(st.code)}</div>
+      <div class="sharelink"><span id="shareTxt">${esc(link)}</span><button class="tbtn" id="copyLink" type="button">📋 Copy link</button></div></div>
+    <div class="lbl">Players · Игроки (<span id="pCount">${st.players.length}</span>)</div>
+    <div class="plist" id="plist">${plistHTML()}</div>
+    ${amHost()
+      ? `<div class="note"><b>Send the link.</b> Students open it, type their name and appear here. Timer: ${st.settings.secs ? st.settings.secs + "s per liar" : "off"} · You ${st.settings.hostPlays ? "play too" : "only host"}.</div>
+         <div class="btn-row"><button class="btn btn-main btn-block" id="startW">Everyone start writing ✍️</button></div>`
+      : `<div class="waiting"><div class="eye">⏳</div><div class="ws">Ждём учителя… Waiting for the teacher to start.<br>Meanwhile, think: what's the craziest TRUE thing about you?</div></div>`}
+    ${msgLine}${leaveLine}</div>`;
+}
+function plistHTML() {
+  const st = G.st;
+  return st.players.map((p) => {
+    const host = p.id === st.hostId, ok = st.phase === "write" && st.ready.includes(p.id);
+    const tag = st.phase === "write" && !(host && !st.settings.hostPlays) ? (ok ? " ✅" : " ✍️") : "";
+    return `<div class="pfield${ok ? " ok" : ""}"><span class="dot" style="background:${pcol(p.id)}"></span><b>${esc(p.name)}${tag}</b>${host ? '<small class="tag">teacher</small>' : ""}${p.id === G.pid ? '<small class="tag">you</small>' : ""}${amHost() && !host ? `<button class="x" data-rm="${p.id}" aria-label="remove">✕</button>` : ""}</div>`;
+  }).join("");
+}
+
+function writeHTML() {
+  const st = G.st;
+  const readyN = st.ready.length, writers = st.players.filter((p) => !(p.id === st.hostId && !st.settings.hostPlays)).length;
+  const hostCtl = amHost() ? `<div class="btn-row"><button class="btn btn-hot btn-block" id="startR">Start the interrogation 🔥 (<span id="rN">${readyN}</span>/<span id="wN">${writers}</span> ready)</button></div>` : "";
+  const people = `<div class="lbl" style="margin-top:18px">Who's ready</div><div class="plist" id="plist">${plistHTML()}</div>`;
+  if (!iPlay()) {
+    return `<div class="card">${banner("✍️ Everyone is writing", "you're hosting")}
+      <div class="lbl">Drafts · fix their English before you start</div><div id="drafts">${draftsHTML()}</div>
+      ${people}${hostCtl}${msgLine}</div>`;
+  }
+  if (st.mySub) {
+    const s = st.mySub;
+    return `<div class="card">${banner("🔒 Locked in", "waiting for the others")}
+      <div class="cards">${s.s.map((t, i) => `<div class="sCard${i === s.lie ? " secret" : ""}">${i === s.lie ? '<span class="badge b-lie">your lie 🤫</span>' : ""}<span class="n c${i}">${L[i]}</span><span class="t">${esc(t)}</span></div>`).join("")}</div>
+      <div class="btn-row c"><button class="tbtn" id="editB">✏️ Edit</button></div>
+      <div class="note"><b>Prepare your defence.</b> They'll ask about all three. Invent 2–3 details for your lie now: when, where, who was there.</div>
+      ${help("defend", "🛡️ Phrases to defend yourself", phraseList(DEFEND))}
+      ${people}${hostCtl}${msgLine}</div>`;
+  }
+  const d = ls(DRAFT) || {};
+  const draft = d.code === st.code && d.round === st.round ? d : { s: ["", "", ""], lie: null };
+  const t = TOPICS[Math.floor(Math.random() * TOPICS.length)];
+  return `<div class="card">${banner("✍️ Write 2 truths + 1 lie", "about yourself")}
+    <div class="topic"><span>💡 Idea: <b id="tEn">${esc(t[0])}</b> <span class="ru rux" id="tRu">${esc(t[1])}</span></span><button class="tbtn" id="diceB" type="button" style="margin-left:auto">🎲 Another</button></div>
+    ${[0, 1, 2].map((i) => `<div class="stmt${draft.lie === i ? " lie" : ""}" data-i="${i}"><span class="n c${i}">${L[i]}</span><textarea id="s${i}" maxlength="220" placeholder="${["I've been to North Korea.", "I once ate a live octopus.", "I can't swim."][i]}">${esc(draft.s[i] || "")}</textarea><button class="liepick${draft.lie === i ? " on" : ""}" data-lie="${i}" type="button">${draft.lie === i ? "🤥 the lie" : "this is the lie?"}</button></div>`).join("")}
+    <button class="btn btn-main btn-block" id="lockB" style="margin-top:6px">Lock it in 🔒</button>${msgLine}
+    ${help("tips", "🧠 How to write a sneaky set", phraseList(TIPS))}
+    ${people}${hostCtl}</div>`;
+}
+function draftsHTML() {
+  const st = G.st, dr = st.drafts || {};
+  const rows = st.players.filter((p) => p.id !== st.hostId).map((p) => {
+    const s = dr[p.id];
+    if (!s) return `<div class="ph"><span class="en">${esc(p.name)}: <span style="color:var(--muted)">still writing…</span></span></div>`;
+    return `<div class="ph"><span class="en">${esc(p.name)}</span>${s.s.map((t, i) => `<span style="font-size:15px${i === s.lie ? ";color:var(--pink-ink);font-weight:700" : ""}">${L[i]}. ${esc(t)}${i === s.lie ? " 🤥" : ""}</span>`).join("")}</div>`;
+  });
+  return rows.join("") || '<div class="ph"><span class="en" style="color:var(--muted)">Nobody has joined yet.</span></div>';
+}
+
+function askHTML() {
+  const st = G.st, c = st.cur, seat = c.pid === G.pid, nm = esc(pname(c.pid));
+  const canVote = iPlay() && !seat;
+  const timer = c.left !== null ? `<div class="timer"><div class="track"><div class="bar" id="bar"></div></div><div class="clock" id="clock"></div></div>` : "";
+  const cards = c.items.map((t, i) => {
+    const mine = c.myVote === i, secret = c.lie === i;
+    const badge = secret ? `<span class="badge b-lie">${seat ? "your lie 🤫" : "the lie (only you see this)"}</span>` : mine ? '<span class="badge b-me">your vote</span>' : "";
+    const cls = `sCard${mine ? " mine" : ""}${secret ? " secret" : ""}`;
+    const inner = `${badge}<span class="n c${i}">${L[i]}</span><span class="t">${esc(t)}</span>`;
+    return canVote ? `<button class="${cls}" data-v="${i}" type="button">${inner}</button>` : `<div class="${cls}">${inner}</div>`;
+  }).join("");
+  const head = seat
+    ? `<div class="res"><div class="big">🎤 You're in the hot seat</div><div class="sm">Read all three out loud. Answer every question. Keep a straight face.<span class="rux"><br>Прочитай все три вслух и отвечай на вопросы. Не палься.</span></div></div>`
+    : canVote
+      ? `<div class="res"><div class="big">🕵️ Grill ${nm}, then vote</div><div class="sm">Ask questions in English. Tap the statement you think is the lie. You can change your vote until the reveal.<span class="rux"><br>Задавай вопросы и нажми на враньё. Голос можно менять.</span></div></div>`
+      : `<div class="res"><div class="big">🎓 ${nm} is in the hot seat</div><div class="sm">You're hosting: you can see the lie. Push them with follow-up questions.</div></div>`;
+  const ctl = amHost() || seat ? `<div class="btn-row c"><button class="btn btn-hot" id="revealB">Reveal the lie 🔥</button></div>` : "";
+  const helpers = seat
+    ? help("defend", "🛡️ Defend yourself", phraseList(DEFEND)) + help("sci", "🔬 What gives liars away (so don't do it)", SCIENCE)
+    : help("ask", "❓ Killer questions", phraseList(ASK)) + help("accuse", "👉 Call it out", phraseList(ACCUSE)) + help("sci", "🔬 The science of catching liars", SCIENCE);
+  return `<div class="card">${banner("🔥 " + nm + " in the hot seat", `liar ${st.seat + 1} of ${st.order.length}`)}${timer}${head}
+    <div class="cards" id="cards">${cards}</div>
+    <div class="status" id="status">${statusHTML()}</div>${ctl}${msgLine}${helpers}</div>`;
+}
+function statusHTML() {
+  const c = G.st.cur, need = c.voters.length, got = c.voted.filter((v) => c.voters.includes(v)).length;
+  const waiting = c.voters.filter((v) => !c.voted.includes(v)).map(pname);
+  return `🗳️ <b>${got}/${need}</b> voted${waiting.length && got < need ? ` · waiting for ${waiting.map(esc).join(", ")}` : got === need && need ? " · everyone's in!" : ""}`;
+}
+
+function revealHTML() {
+  const st = G.st, c = st.cur, nm = esc(pname(c.pid)), r = c.result, mine = c.pid === G.pid;
+  const byChoice = [[], [], []]; Object.entries(c.votes || {}).forEach(([p, v]) => byChoice[v].push(p));
+  const cards = c.items.map((t, i) => `<div class="sCard ${i === c.lie ? "isLie" : "isTrue"}"><span class="badge ${i === c.lie ? "b-lie" : "b-true"}">${i === c.lie ? "LIE 🤥" : "true ✓"}</span><span class="n c${i}">${L[i]}</span><span class="t">${esc(t)}${byChoice[i].length ? `<div class="who">${byChoice[i].map((p) => `<span>🗳️ ${esc(pname(p))}</span>`).join("")}</div>` : ""}</span></div>`).join("");
+  const f = r.fooled.length, k = r.right.length;
+  const big = f === 0 && k > 0 ? `🕵️ Busted! Nobody bought it.` : k === 0 && f > 0 ? `🎭 ${nm} fooled EVERYONE!` : f + k === 0 ? "Nobody voted 🤷" : `${nm} fooled ${f} ${f === 1 ? "person" : "people"}`;
+  const sm = [f ? `${nm} +${f}` : "", k ? `Caught it (+1): ${r.right.map(pname).map(esc).join(", ")}` : ""].filter(Boolean).join(" · ");
+  const last = st.seat + 1 >= st.order.length;
+  const ctl = amHost() || mine ? `<div class="btn-row c"><button class="btn btn-main" id="nextB">${last ? "See the results 🏆" : "Next liar ▶"}</button></div>` : `<div class="status">Next up in a moment…</div>`;
+  return `<div class="card">${banner("💥 The reveal", nm)}<div class="res"><div class="big">${big}</div><div class="sm">${sm}</div></div>
+    <div class="cards">${cards}</div>
+    <div class="note"><b>Follow-up:</b> ${nm}, tell the real story behind your craziest truth. Everyone else: ask one more question.<span class="rux"><br>Расскажи настоящую историю самой безумной правды.</span></div>
+    ${ctl}${msgLine}</div>`;
+}
+
+function finalHTML() {
+  const st = G.st;
+  const list = st.players.filter((p) => !(p.id === st.hostId && !st.settings.hostPlays)).sort((a, b) => (st.scores[b.id] || 0) - (st.scores[a.id] || 0));
+  const top = (k) => { let best = null, v = 0; list.forEach((p) => { const x = (st.stats[p.id] || {})[k] || 0; if (x > v) { v = x; best = p; } }); return best ? [best, v] : null; };
+  const liar = top("fooled"), det = top("caught");
+  return `<div class="card"><div class="res"><div class="big">🏆 Results</div><div class="sm">Round ${st.round}</div></div>
+    <div class="lead">${list.map((p, i) => `<div class="lrow${i === 0 ? " first" : ""}"><span class="pos">${i + 1}</span><span class="dot" style="background:${pcol(p.id)}"></span><span class="nm">${esc(p.name)}</span><span class="pts">${st.scores[p.id] || 0}</span></div>`).join("")}</div>
+    <div class="awards">
+      <div class="award" style="background:var(--pink)"><div class="e">🎭</div><div class="h">Best liar</div><div class="w">${liar ? esc(liar[0].name) : "—"}</div><div class="d">${liar ? `fooled ${liar[1]} ${liar[1] === 1 ? "time" : "times"}` : "nobody fooled anyone"}</div></div>
+      <div class="award" style="background:var(--mint)"><div class="e">🕵️</div><div class="h">Lie detector</div><div class="w">${det ? esc(det[0].name) : "—"}</div><div class="d">${det ? `caught ${det[1]} ${det[1] === 1 ? "lie" : "lies"}` : "no lies caught"}</div></div>
+    </div>
+    ${amHost() ? `<div class="btn-row"><button class="btn btn-main" id="againB">New round, same players ✍️</button><button class="btn btn-soft" id="zeroB">Reset scores</button></div>` : `<div class="status">Wait for the teacher to start a new round.</div>`}
+    ${msgLine}${leaveLine}</div>`;
+}
+
+function render() {
+  if (!G.active || !G.st) return;
+  const st = G.st;
+  $("modeTag").textContent = "🔑 " + st.code + " · " + (st.me ? st.me.name : "");
+  app.innerHTML = { lobby: lobbyHTML, write: writeHTML, ask: askHTML, reveal: revealHTML, final: finalHTML }[st.phase]();
+  wire();
+}
+// update the parts that change often, without wiping what people are typing
+function live() {
+  const st = G.st;
+  if ($("plist")) { $("plist").innerHTML = plistHTML(); wireRemove(); }
+  if ($("pCount")) $("pCount").textContent = st.players.length;
+  if ($("rN")) { $("rN").textContent = st.ready.length; $("wN").textContent = st.players.filter((p) => !(p.id === st.hostId && !st.settings.hostPlays)).length; }
+  if ($("drafts")) $("drafts").innerHTML = draftsHTML();
+  if ($("status") && st.cur) $("status").innerHTML = statusHTML();
+}
+function tick() {
+  const st = G.st; if (!st || st.phase !== "ask" || !st.cur || st.cur.left === null) return;
+  const b = $("bar"), c = $("clock"); if (!b) return;
+  const ms = Math.max(0, st.cur.left - (performance.now() - fetchedAt)), secs = Math.ceil(ms / 1000);
+  b.style.width = Math.min(100, (ms / 1000 / st.settings.secs) * 100) + "%";
+  c.textContent = secs > 0 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}` : "⏰ Time! Vote now";
+  const low = secs <= 15; b.classList.toggle("low", low); c.classList.toggle("low", low);
+}
+function wireRemove() { app.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { if (confirmRm(b.dataset.rm)) act("remove", { target: b.dataset.rm }); })); }
+function confirmRm(id) { return window.confirm("Remove " + pname(id) + " from the game?"); }
+function wire() {
+  const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  const st = G.st;
+  on("leaveB", leave);
+  on("startW", () => act("startWriting"));
+  on("startR", () => act("startReveal"));
+  on("revealB", () => act("reveal"));
+  on("nextB", () => act("next"));
+  on("againB", () => { ls(DRAFT, null); act("newRound"); });
+  on("zeroB", () => act("resetScores"));
+  on("editB", () => { ls(DRAFT, { code: st.code, round: st.round, s: st.mySub.s, lie: st.mySub.lie }); act("unsubmit"); });
+  on("copyLink", () => {
+    const txt = $("shareTxt").textContent;
+    try { navigator.clipboard.writeText(txt).then(() => ($("copyLink").textContent = "✓ Copied")); } catch (e) {}
+  });
+  wireRemove();
+  app.querySelectorAll("details.help").forEach((d) => d.addEventListener("toggle", () => (d.open ? openHelp.add(d.dataset.h) : openHelp.delete(d.dataset.h))));
+  app.querySelectorAll("button.sCard[data-v]").forEach((b) => (b.onclick = () => act("vote", { choice: +b.dataset.v })));
+  // writing form
+  if ($("lockB")) {
+    const getD = () => { const d = ls(DRAFT); return d && d.code === st.code && d.round === st.round ? d : { code: st.code, round: st.round, s: ["", "", ""], lie: null }; };
+    const saveD = (patch) => ls(DRAFT, Object.assign(getD(), patch));
+    [0, 1, 2].forEach((i) => ($("s" + i).oninput = () => saveD({ s: [0, 1, 2].map((k) => $("s" + k).value) })));
+    app.querySelectorAll(".liepick").forEach((b) => (b.onclick = () => {
+      const i = +b.dataset.lie; saveD({ lie: i, s: [0, 1, 2].map((k) => $("s" + k).value) });
+      app.querySelectorAll(".stmt").forEach((s) => s.classList.toggle("lie", +s.dataset.i === i));
+      app.querySelectorAll(".liepick").forEach((x) => { const on = +x.dataset.lie === i; x.classList.toggle("on", on); x.textContent = on ? "🤥 the lie" : "this is the lie?"; });
+    }));
+    on("diceB", () => { const t = TOPICS[Math.floor(Math.random() * TOPICS.length)]; $("tEn").textContent = t[0]; $("tRu").textContent = t[1]; });
+    on("lockB", async () => {
+      const s = [0, 1, 2].map((k) => $("s" + k).value.trim()), d = getD();
+      if (s.some((x) => x.length < 6)) return flash(errText({ code: "short" }));
+      if (d.lie === null || d.lie === undefined) return flash(errText({ code: "no_lie" }));
+      $("lockB").disabled = true;
+      if (!(await act("submit", { s, lie: d.lie })) && $("lockB")) $("lockB").disabled = false;
+    });
+  }
+}
+
+document.addEventListener("visibilitychange", () => { if (G.active && !document.hidden) poll(); });
+
+/* ================= BOOT ================= */
+(function boot() {
+  const sv = ls(SAVE), qp = (new URLSearchParams(location.search).get("code") || "").toUpperCase();
+  if (sv && sv.code && sv.pid && (!qp || qp === sv.code)) enter(sv.code, sv.pid, sv.name, null);
+  else home();
+})();
+</script>
+</body>
+</html>
