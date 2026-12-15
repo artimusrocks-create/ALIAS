@@ -63,7 +63,7 @@
     const pool = []; ALL.forEach((w, i) => { if (S.cats.includes(w.cat)) pool.push(i); });
     btn.disabled = true; errEl.textContent = "";
     try {
-      const j = await api("POST", { action: "create", name, pool, settings: { secs: S.secs, hint: S.hint, clues: S.clues, pauseHelp: S.pauseHelp } });
+      const j = await api("POST", { action: "create", name, pool, settings: { secs: S.secs, think: S.think || 0, hint: S.hint, clues: S.clues, pauseHelp: S.pauseHelp } });
       enter(j.code, j.pid, name, j);
     } catch (e) { errEl.textContent = errText(e); }
     finally { btn.disabled = false; }
@@ -121,14 +121,20 @@
 
   function leftMs() {
     const t = OL.st.turn; if (OL.st.phase !== "play") return 0;
-    return t.paused ? t.left : Math.max(0, t.left - (performance.now() - fetchedAt));
+    // while the describer is thinking about a new word, the main clock waits
+    return t.paused ? t.left : Math.max(0, t.left - Math.max(0, performance.now() - fetchedAt - (t.think || 0)));
+  }
+  function thinkMs() {
+    const t = OL.st.turn; if (OL.st.phase !== "play") return 0;
+    return t.paused ? (t.think || 0) : Math.max(0, (t.think || 0) - (performance.now() - fetchedAt));
   }
   function tick() {
     if (!OL.st || OL.st.phase !== "play") return;
     const ms = leftMs(), secs = Math.ceil(ms / 1000), total = OL.st.turn.secs;
     const b = $("bar"), c = $("clock"); if (!b) return;
     b.style.width = Math.min(100, (ms / 1000 / total) * 100) + "%";
-    c.innerHTML = fmt(secs) + (OL.st.turn.paused ? '<span class="pz">⏸ Lifeline</span>' : "");
+    const th = thinkMs();
+    c.innerHTML = fmt(secs) + (OL.st.turn.paused ? '<span class="pz">⏸ Paused</span>' : th > 0 ? '<span class="pz">🤔 Think ' + Math.ceil(th / 1000) + "</span>" : "");
     const low = secs <= 10; b.classList.toggle("low", low); c.classList.toggle("low", low);
     if (ms <= 0 && !OL.st.turn.paused) poll();
   }
@@ -153,7 +159,7 @@
       <div class="lbl">Players · Игроки (${st.players.length})</div>
       <div class="plist">${st.players.map((p, i) => `<div class="pfield"><span class="dot" style="background:${PCOL[i % PCOL.length]}"></span><b>${esc(p.name)}</b>${p.id === st.hostId ? ' <small class="tag">teacher</small>' : ""}${p.id === OL.pid ? ' <small class="tag">you</small>' : ""}${amHost() && p.id !== st.hostId ? `<button class="x" data-rm="${p.id}" aria-label="remove">✕</button>` : ""}</div>`).join("")}</div>
       ${amHost()
-        ? `<div class="note"><b>Send the link or the code.</b> Players open the site, type <b>${esc(st.code)}</b> and their name. They appear here automatically. Round: ${st.settings.secs}s · Clues ${st.settings.clues ? "on" : "off"} · Lifeline pauses timer: ${st.settings.pauseHelp ? "yes" : "no"}.</div>
+        ? `<div class="note"><b>Send the link or the code.</b> Players open the site, type <b>${esc(st.code)}</b> and their name. They appear here automatically. Round: ${st.settings.secs}s · Think time: ${st.settings.think ? st.settings.think + "s per word" : "off"} · Clues ${st.settings.clues ? "on" : "off"} · Lifeline pauses timer: ${st.settings.pauseHelp ? "yes" : "no"}.</div>
            <div class="btn-row"><button class="btn btn-main btn-block" id="olStart" ${st.players.length < 2 ? "disabled style=\"opacity:.45\"" : ""}>Start the game ▶</button></div>`
         : `<div class="waiting" style="padding:20px 10px"><div class="eye">⏳</div><div class="ws">Ждём, когда учитель начнёт игру…<br>Waiting for the teacher to start.</div></div>`}
       ${msgLine}<div class="btn-row c"><button class="mini-link" id="olLeave" type="button">Leave game</button></div></div>`;
@@ -174,10 +180,10 @@
       return `<div class="card">${banner("🎙 You", "describing")}${timer}
         <div class="play" id="playCard" style="background:var(--${col});border-color:var(--${col}-line)"><div class="cat" style="color:var(--${col}-ink)">${CATS[w.cat].label}</div><div class="word" id="word">${esc(w.en)}</div><div class="ru${S.hint ? "" : " off"}" id="ru">🇷🇺 ${esc(w.ru)}</div></div>
         <div class="clues" id="clues"${st.settings.clues && S.clues !== false ? "" : " hidden"}>${cluesHTML(w)}</div>
-        <div class="tools"><button class="tbtn life" id="lifeBtn">🛟 Help with this word</button><button class="tbtn" id="hintBtn">${S.hint ? "🙈 Hide Russian" : "🇷🇺 Show Russian"}</button><button class="tbtn" id="cluesBtn">${S.clues !== false ? "🙈 Hide clues" : "💡 Show clues"}</button><button class="tbtn" id="olEnd">⏹ End turn</button></div>
+        <div class="tools"><button class="tbtn life" id="lifeBtn">${helpLabel(st.settings.pauseHelp)}</button><button class="tbtn" id="hintBtn">${S.hint ? "🙈 Hide Russian" : "🇷🇺 Show Russian"}</button><button class="tbtn" id="cluesBtn">${S.clues !== false ? "🙈 Hide clues" : "💡 Show clues"}</button><button class="tbtn" id="olEnd">⏹ End turn</button></div>
         <div class="actions"><button class="act act-skip" id="olSkip">⏭ Skip</button><button class="act act-yes" id="olYes">✓ Got it</button></div>
         <div class="counters"><span class="g">✓ <b>${st.turn.gotCount}</b></span><span class="s">⏭ <b>${st.turn.skipCount}</b></span></div>
-        <div class="keys">Keyboard: → or Enter = got it · ← = skip · H = help</div>${msgLine}</div>`;
+        <div class="keys">Keyboard: → or Enter = got it · ← = skip · H = pause + help</div>${msgLine}</div>`;
     }
     return `<div class="card">${banner("🙈 " + esc(pname(st.describerId)) + " is describing", "you guess out loud")}${timer}
       <div class="waiting"><div class="eye">🙈</div><div class="wt"><span class="nm">${esc(pname(st.describerId))}</span> is describing…</div><div class="ws">Shout your guesses! Угадывай вслух!</div></div>
@@ -202,6 +208,7 @@
     phase = "online";
     app.innerHTML = { lobby: lobbyHTML, intro: introHTML_, play: playHTML_, end: endHTML_ }[st.phase]();
     scorebar();
+    fabLabel(st.phase === "play" && amDesc() && st.settings.pauseHelp);
     $("modeTag").textContent = "🌐 " + st.code + " · " + (st.me ? st.me.name : "");
     // wiring
     const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };

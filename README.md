@@ -4,6 +4,7 @@ An Alias word game with 1,014 everyday English words, Russian hints, and a helpe
 
 - **Easy clues.** Every word has two pre-written clues that show up instantly under the word. They work offline and cost nothing.
 - **🛟 Lifeline button.** It's always in the corner. During a turn it opens full help for the current word: 5 clues with Russian translations, pronunciation (in Russian letters and IPA), words you mustn't say, examples, and nuances. While it's open, the timer pauses (you can turn that off in settings).
+- **Think time.** In settings, "Think time before each word" (off / 5s / 10s). After every new word the main clock waits that long, so the describer can plan the sentence. Unused think seconds are not saved up. During a turn the help button reads "⏸ Pause + help", because opening it pauses the timer.
 - **"Вопрос" tab.** A chat where players ask anything in Russian.
 - **"Фразы" tab.** Frame phrases for explaining any word ("It's a thing… You use it for…"). Works offline.
 - After each turn, tap a skipped word to see how you could have explained it.

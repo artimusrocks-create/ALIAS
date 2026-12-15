@@ -17,6 +17,19 @@ function drawWord(room) {
   if (!room.queue.length) room.queue = shuffle(room.pool);
   room.turn.word = room.queue.shift();
 }
+// Think time: each new word gives the describer a few seconds when the main clock waits.
+// The seconds are added to the end of the turn, and the unused part is taken back on the next word.
+function giveThink(room, now) {
+  const t = room.turn, ms = (room.settings.think || 0) * 1000;
+  if (t.paused) { t.remaining = t.remaining - (t.thinkRemaining || 0) + ms; t.thinkRemaining = ms; return; }
+  const unused = Math.max(0, (t.thinkUntil || 0) - now);
+  t.endsAt = t.endsAt - unused + ms; t.thinkUntil = now + ms;
+}
+const thinkLeft = (room, now) => {
+  const t = room.turn;
+  if (room.phase !== "play") return 0;
+  return t.paused ? (t.thinkRemaining || 0) : Math.max(0, (t.thinkUntil || 0) - now);
+};
 function finishTurn(room) {
   const d = describer(room);
   if (d) room.scores[d.id] = (room.scores[d.id] || 0) + room.turn.got.length;
@@ -45,7 +58,7 @@ function view(room, pid, now) {
       gotCount: t.got.length, skipCount: t.skipped.length,
       got: room.phase === "end" ? t.got : iDescribe ? t.got : [],
       skipped: room.phase === "end" ? t.skipped : iDescribe ? t.skipped : [],
-      paused: !!t.paused, left: timeLeft(room, now), secs: room.settings.secs,
+      paused: !!t.paused, left: Math.max(0, timeLeft(room, now) - thinkLeft(room, now)), think: thinkLeft(room, now), secs: room.settings.secs,
     },
   };
 }
@@ -95,6 +108,7 @@ export default async function handler(req, res) {
         code, v: 1, created: Date.now(), hostId: host.id,
         settings: {
           secs: [30, 60, 90, 120].includes(+s.secs) ? +s.secs : 60,
+          think: [0, 5, 10].includes(+s.think) ? +s.think : 0,
           hint: s.hint !== false, clues: s.clues !== false, pauseHelp: s.pauseHelp !== false,
         },
         players: [host], scores: { [host.id]: 0 },
@@ -143,21 +157,21 @@ export default async function handler(req, res) {
           if (!(desc || host)) { err = [403, "not_your_turn"]; return; }
           if (room.phase !== "intro") return;
           room.turn = { word: null, got: [], skipped: [], endsAt: now + room.settings.secs * 1000, remaining: 0, paused: false };
-          drawWord(room); room.phase = "play";
+          drawWord(room); giveThink(room, now); room.phase = "play";
           return { changed: true };
         case "mark":
           if (!desc) { err = [403, "not_your_turn"]; return; }
           if (room.phase !== "play" || b.word !== t.word) return;
           (b.ok ? t.got : t.skipped).push(t.word);
-          drawWord(room);
+          drawWord(room); giveThink(room, now);
           return { changed: true };
         case "pause":
           if (!desc || room.phase !== "play" || t.paused || !room.settings.pauseHelp) return;
-          t.remaining = Math.max(0, t.endsAt - now); t.paused = true;
+          t.remaining = Math.max(0, t.endsAt - now); t.thinkRemaining = Math.max(0, (t.thinkUntil || 0) - now); t.paused = true;
           return { changed: true };
         case "resume":
           if (!(desc || host) || room.phase !== "play" || !t.paused) return;
-          t.endsAt = now + t.remaining; t.paused = false;
+          t.endsAt = now + t.remaining; t.thinkUntil = now + (t.thinkRemaining || 0); t.thinkRemaining = 0; t.paused = false;
           return { changed: true };
         case "endTurn":
           if (!(desc || host) || room.phase !== "play") return;
@@ -192,6 +206,7 @@ export default async function handler(req, res) {
           if (!host) { err = [403, "host_only"]; return; }
           const s = b.settings || {};
           if ([30, 60, 90, 120].includes(+s.secs)) room.settings.secs = +s.secs;
+          if ([0, 5, 10].includes(+s.think)) room.settings.think = +s.think;
           ["hint", "clues", "pauseHelp"].forEach((k) => { if (typeof s[k] === "boolean") room.settings[k] = s[k]; });
           return { changed: true };
         }

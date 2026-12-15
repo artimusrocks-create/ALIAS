@@ -322,13 +322,13 @@ const catColor=k=>PAL[ORDER.indexOf(k)%PAL.length];
 
 /* ===== STATE ===== */
 const LS='nf_alias_v2';
-let S={mode:'online',hostName:'',players:['Player 1','Player 2','Player 3'],me:0,scores:[0,0,0],secs:60,cats:ORDER.slice(),hint:true,clues:true,pauseHelp:true};
+let S={mode:'online',hostName:'',players:['Player 1','Player 2','Player 3'],me:0,scores:[0,0,0],secs:60,think:0,cats:ORDER.slice(),hint:true,clues:true,pauseHelp:true};
 try{const j=JSON.parse(localStorage.getItem(LS));if(j)S=Object.assign(S,j);}catch(e){}
 if(!Array.isArray(S.players)||S.players.length<2)S.players=['Player 1','Player 2','Player 3'];
 if(!Array.isArray(S.scores)||S.scores.length!==S.players.length)S.scores=S.players.map(()=>0);
 S.cats=(S.cats||[]).filter(k=>ORDER.includes(k));if(!S.cats.length)S.cats=ORDER.slice();
 if(S.me>=S.players.length)S.me=0;
-if(S.mode==='own')S.mode='online';if(typeof S.clues!=='boolean')S.clues=true;if(typeof S.pauseHelp!=='boolean')S.pauseHelp=true;
+if(S.mode==='own')S.mode='online';if(typeof S.clues!=='boolean')S.clues=true;if(typeof S.pauseHelp!=='boolean')S.pauseHelp=true;if(![0,5,10].includes(S.think))S.think=0;
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 const PCOL=['#cbbfff','#a8e0c9','#ffc4a8','#b3d4f7','#ffbcd4','#f5dd85'];
 const N=()=>S.players.length;
@@ -337,7 +337,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 
 /* ===== GAME STATE ===== */
-let phase='setup',dIdx=0,pass=1,turn=0,got=[],skipped=[],queue=[],current=null,hidden=false,timer=null,left=0,paused=false;
+let phase='setup',dIdx=0,pass=1,turn=0,got=[],skipped=[],queue=[],current=null,hidden=false,timer=null,left=0,paused=false,think=0;
 const app=document.getElementById('app');
 function pool(){return ALL.filter(w=>S.cats.includes(w.cat));}
 function refill(){queue=shuffle(pool());}
@@ -363,8 +363,12 @@ function render(){
   wire[phase]&&wire[phase]();
   renderScores();
   document.getElementById('modeTag').textContent=phase==='setup'?'🗣️ Alias':'🗣️ Alias · one screen';
+  fabLabel(phase==='play'&&S.pauseHelp);
   window.scrollTo(0,0);
 }
+// the help button doubles as the pause button during a turn, so it says so
+const helpLabel=p=>p?'⏸ Pause + help':'🛟 Help with this word';
+function fabLabel(p){const f=document.getElementById('fab');if(f)f.textContent=p?'⏸ Pause + help':'🛟 Lifeline';}
 const tog=(id,on,label)=>`<div class="toggle${on?' on':''}" id="${id}" role="switch" aria-checked="${on}" tabindex="0"><span class="sw"></span>${label}</div>`;
 
 function setupHTML(){
@@ -380,13 +384,14 @@ function setupHTML(){
     ${S.mode==='online'?`<div class="row"><div class="lbl">2 · Your name</div><input class="hostname" id="hostName" maxlength="16" placeholder="Artyom" value="${esc(S.hostName||'')}"></div>`:`<div class="row"><div class="lbl">2 · Players</div>
       <div class="pgrid" id="pgrid">${S.players.map((p,i)=>`<div class="pfield"><span class="dot" style="background:${PCOL[i%PCOL.length]}"></span><input value="${esc(p)}" data-i="${i}" maxlength="14">${N()>2?`<button class="x" data-x="${i}" aria-label="remove">✕</button>`:''}</div>`).join('')}${N()<6?'<button class="addp" id="addp">+ Add player</button>':''}</div></div>`}
     <div class="row"><div class="lbl">3 · Round length</div><div class="chips" id="timeChips">${[30,60,90,120].map(s=>`<div class="chip time${s===S.secs?' on':''}" data-s="${s}">${s}s</div>`).join('')}</div></div>
+    <div class="row"><div class="lbl">⏳ Think time before each word <span style="font-weight:500;opacity:.7">(the timer waits)</span></div><div class="chips" id="thinkChips">${[0,5,10].map(s=>`<div class="chip time${s===S.think?' on':''}" data-s="${s}">${s?s+'s':'off'}</div>`).join('')}</div></div>
     <div class="row"><div class="lbl">4 · Categories <button class="mini" id="catAll">all</button><button class="mini" id="catNone">none</button></div>
       <div class="chips" id="catChips">${ORDER.map(k=>`<div class="chip${S.cats.includes(k)?' on':''}" data-c="${k}">${CATS[k].label}<span class="n">${CATS[k].w.length}</span></div>`).join('')}</div>
       <div class="selcount" id="selCount">${total} words selected</div></div>
     <div class="row"><div class="lbl">5 · Help</div><div class="tglist">
       ${tog('hintTog',S.hint,'Show Russian hint under the word')}
       ${tog('cluesTog',S.clues,'Show 2 easy clues under the word')}
-      ${tog('pauseTog',S.pauseHelp,'🛟 Lifeline pauses the timer')}</div></div>
+      ${tog('pauseTog',S.pauseHelp,'🛟 Lifeline (help button) pauses the timer')}</div></div>
     <button class="btn btn-main btn-block" id="go">${S.mode==='online'?'Create game — get a code ▶':`Start — ${esc(nm(0))} describes first ▶`}</button>
     <div class="jerr" id="goErr"></div>
     <div class="note"><b>How it works:</b> one player describes, everyone else guesses. ✓ = guessed, ⏭ = skip. Points go to the describer. Describer rotates every turn.${S.mode==='online'?' <b>Online:</b> you get a 4-letter code; players open this site on their own phone or laptop, type the code and their name. Only the describer sees the word.':''} <b>🛟 Lifeline</b> is always in the corner: clues, Russian explanations, pronunciation and a helper chat.</div>
@@ -407,10 +412,10 @@ function playHTML(){
     <div class="timer"><div class="track"><div class="bar" id="bar"></div></div><div class="clock" id="clock">${fmt(S.secs)}</div></div>
     <div class="play${hidden?' hidden':''}" id="playCard"><div class="cat" id="cat"></div><div class="word" id="word">—</div><div class="ru${S.hint?'':' off'}" id="ru"></div><span class="left" id="left"></span></div>
     <div class="clues" id="clues"${S.clues?'':' hidden'}></div>
-    <div class="tools"><button class="tbtn life" id="lifeBtn">🛟 Help with this word</button>${peek}<button class="tbtn" id="hintBtn">${S.hint?'🙈 Hide Russian':'🇷🇺 Show Russian'}</button><button class="tbtn" id="cluesBtn">${S.clues?'🙈 Hide clues':'💡 Show clues'}</button><button class="tbtn" id="endEarly">⏹ End turn</button></div>
+    <div class="tools"><button class="tbtn life" id="lifeBtn">${helpLabel(S.pauseHelp)}</button>${peek}<button class="tbtn" id="hintBtn">${S.hint?'🙈 Hide Russian':'🇷🇺 Show Russian'}</button><button class="tbtn" id="cluesBtn">${S.clues?'🙈 Hide clues':'💡 Show clues'}</button><button class="tbtn" id="endEarly">⏹ End turn</button></div>
     <div class="actions"><button class="act act-skip" id="skip">⏭ Skip</button><button class="act act-yes" id="yes">✓ Got it</button></div>
     <div class="counters"><span class="g">✓ <b id="gc">0</b></span><span class="s">⏭ <b id="scnt">0</b></span></div>
-    <div class="keys">Keyboard: → or Enter = got it · ← = skip · H = help</div></div>`;
+    <div class="keys">Keyboard: → or Enter = got it · ← = skip · H = pause + help</div></div>`;
 }
 function waitHTML(){
   return `<div class="card"><div class="banner"><span class="now">🙈 ${esc(nm(dIdx))} is describing</span><span class="sub">you guess out loud</span><span class="rnd">round ${pass}</span></div>
@@ -442,10 +447,10 @@ function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function stopTimer(){if(timer){clearInterval(timer);timer=null;}paused=false;}
 function tick(){
   const b=document.getElementById('bar'),c=document.getElementById('clock');if(!b)return;
-  b.style.width=(left/S.secs*100)+'%';c.innerHTML=fmt(left)+(paused?'<span class="pz">⏸ Lifeline</span>':'');
+  b.style.width=(left/S.secs*100)+'%';c.innerHTML=fmt(left)+(paused?'<span class="pz">⏸ Paused</span>':think>0?'<span class="pz">🤔 Think '+think+'</span>':'');
   const low=left<=10;b.classList.toggle('low',low);c.classList.toggle('low',low);
 }
-function startTimer(){left=S.secs;paused=false;tick();timer=setInterval(()=>{if(paused)return;left--;if(left<0)left=0;tick();if(left<=0)finishTurn();},1000);}
+function startTimer(){left=S.secs;paused=false;tick();timer=setInterval(()=>{if(paused)return;if(think>0){think--;tick();return;}left--;if(left<0)left=0;tick();if(left<=0)finishTurn();},1000);}
 function setPaused(p){if(!timer)return;paused=p;tick();}
 function finishTurn(){stopTimer();closeLife();addScore(dIdx,got.length);setPhase('end');}
 
@@ -466,6 +471,7 @@ function nextWord(){
   document.getElementById('ru').textContent='🇷🇺 '+current.ru;
   document.getElementById('left').textContent=queue.length+' left in deck';
   document.getElementById('clues').innerHTML=cluesHTML(current);
+  think=S.think||0;if(timer)tick();
 }
 function mark(ok){if(!timer)return;(ok?got:skipped).push(current);document.getElementById(ok?'gc':'scnt').textContent=(ok?got:skipped).length;nextWord();}
 
@@ -482,6 +488,7 @@ const wire={
     const ap=$('addp');if(ap)ap.onclick=()=>{S.players.push('Player '+(N()+1));S.scores.push(0);save();render();};
     const mc=$('meChips');if(mc)mc.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{S.me=+c.dataset.me;save();render();});
     $('timeChips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{S.secs=+c.dataset.s;save();$('timeChips').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));});
+    $('thinkChips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{S.think=+c.dataset.s;save();$('thinkChips').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));});
     const upd=()=>{$('catChips').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',S.cats.includes(c.dataset.c)));const n=pool().length;$('selCount').textContent=n?n+' words selected':'Pick at least one category';$('go').disabled=!n;$('go').style.opacity=n?1:.4;save();};
     $('catChips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const k=c.dataset.c;S.cats=S.cats.includes(k)?S.cats.filter(x=>x!==k):S.cats.concat(k);upd();});
     $('catAll').onclick=()=>{S.cats=ORDER.slice();upd();};
