@@ -21,7 +21,7 @@ Open `/phrasal-verbs/`: only the 20 phrasal verbs from the Kiss cam and Left beh
 ## Files
 - `index.html`: the game
 - `phrasal-verbs/index.html`: the phrasal verbs learning mode
-- `deck1.js` to `deck9.js`: the words (deck4 = phrasal verbs, deck5 = 30 essay linking phrases from Liza's essay lessons, deck6 = Easy 100, deck7 = 20 network engineering + 20 cybersecurity words for Yan, six clues each; deck8 = IT pack: 20 programming words, 21 getting-hired words (offers, interviews) and 20 funny dev-life phrases, six clues each; deck9 = Liza's PTE pack: 33 words from her own lessons + 38 PTE must-know words (graphs, campus, exam words), four clues each; new decks go at the end). Format: `english=russian=clue 1|clue 2|more clues`
+- `deck1.js` to `deck9.js`: the words (deck4 = phrasal verbs, deck5 = 30 essay linking phrases from Liza's essay lessons, deck6 = Easy 100, deck7 = 20 network engineering + 20 cybersecurity words for Yan, six clues each; deck8 = IT pack: 20 programming words, 21 getting-hired words (offers, interviews) and 20 funny dev-life phrases, six clues each; deck9 = Liza's PTE pack: 33 words from her own lessons + 38 PTE must-know words (graphs, campus, exam words), four clues each; deck10 = Yan's pack: his own slips and calques with the fixed form (the last clue says what he actually said), words he missed, uni and interview words, and extra network words; new decks go at the end). Format: `english=russian=clue 1|clue 2|more clues`
 - `api/help.js`: the AI helper (a Vercel serverless function)
 - `api/room.js`, `lib/store.js`, `online.js`: online game rooms
 
